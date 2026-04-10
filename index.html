@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRACTICE WITH FAHAD</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://www.paypal.com/sdk/js?client-id=AXl974lWICDIhqkkATT5FQ8yp2J6YPC7UYNu-hGmg_QL1uM8Va-nV9jmNv44ojmnZ5agtsPGMfE03Omo&currency=USD&components=buttons&disable-funding=card"></script>
+
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --red:#c40000;
+      --red-dark:#7a0000;
+      --white:#fff;
+      --soft:rgba(255,255,255,.72);
+      --soft2:rgba(255,255,255,.55);
+      --border:rgba(255,255,255,.12);
+      --glass1:rgba(255,255,255,.10);
+      --glass2:rgba(255,255,255,.04);
+      --green:#22c55e;
+      --yellow:#facc15;
+      --danger:#f87171;
+      --shadow:0 20px 45px rgba(0,0,0,.30);
+    }
+
+    html{scroll-behavior:smooth}
+    body{
+      font-family:"Cairo",sans-serif;
+      color:var(--white);
+      min-height:100vh;
+      overflow-x:hidden;
+      background:
+        linear-gradient(rgba(0,0,0,.70),rgba(0,0,0,.92)),
+        url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1800&auto=format&fit=crop") center/cover no-repeat fixed;
+    }
+
+    nav{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+      padding:16px 22px;background:rgba(0,0,0,.52);backdrop-filter:blur(12px);
+      border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:100;
+    }
+
+    .logo{
+      display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+      font-family:"Bebas Neue",sans-serif;font-size:30px;letter-spacing:2px
+    }
+
+    .logo-badge{
+      width:46px;height:46px;border-radius:14px;
+      background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.05));
+      border:1px solid rgba(255,255,255,.14);
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+      box-shadow:0 0 24px rgba(196,0,0,.18), inset 0 1px 0 rgba(255,255,255,.08)
+    }
+
+    .logo-svg{width:28px;height:28px;display:block;filter:drop-shadow(0 0 8px rgba(196,0,0,.28))}
+    .logo .gray{color:#f2f2f5}
+    .logo .red{color:var(--red);text-shadow:0 0 12px rgba(196,0,0,.20)}
+
+    .nav-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .nav-btn,.btn{
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.07);color:#fff;border-radius:14px;
+      padding:10px 16px;cursor:pointer;font-family:inherit;font-weight:800;transition:.25s ease
+    }
+    .nav-btn:hover,.btn:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
+    .btn.primary,.nav-btn.primary{
+      background:linear-gradient(135deg,var(--red),var(--red-dark));
+      border-color:transparent;box-shadow:0 10px 20px rgba(196,0,0,.22)
+    }
+    .btn.secondary{background:rgba(255,255,255,.08)}
+    .btn.danger{background:rgba(196,0,0,.16);border:1px solid rgba(196,0,0,.32)}
+    .btn.full{width:100%}
+
+    .paypal-card{max-width:520px}
+    .paypal-box{
+      margin-top:18px;padding:16px;border-radius:18px;
+      background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)
+    }
+    #paypalButtonsContainer{min-height:46px}
+
+    .profile-trigger{
+      width:48px;height:48px;border-radius:50%;
+      border:1px solid rgba(255,255,255,.16);
+      background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.05));
+      display:none;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;
+      box-shadow:0 0 18px rgba(255,255,255,.06)
+    }
+    .profile-trigger img{width:100%;height:100%;object-fit:cover}
+    .profile-trigger span{font-size:22px;font-weight:900;color:#fff}
+
+    .hero{text-align:center;padding:90px 20px 36px;animation:fadeUp .9s ease}
+    .hero-badge{
+      display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.12);color:#e7e7ea;margin-bottom:18px;font-size:13px;backdrop-filter:blur(8px)
+    }
+    .hero h1{
+      font-family:"Bebas Neue",sans-serif;font-size:clamp(56px,10vw,112px);
+      line-height:.95;letter-spacing:3px;margin-bottom:14px
+    }
+    .hero h1 .gray{color:#f4f4f6}
+    .hero h1 .red{color:var(--red);text-shadow:0 0 12px rgba(196,0,0,.22)}
+    .hero p{color:var(--soft);max-width:760px;margin:0 auto;font-size:16px;line-height:1.9}
+
+    .status-chip{
+      margin:20px auto 0;max-width:max-content;display:none;align-items:center;gap:10px;
+      padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.12);font-size:14px;color:#fff;backdrop-filter:blur(8px)
+    }
+    .status-dot{
+      width:10px;height:10px;border-radius:50%;background:#666;
+      box-shadow:0 0 10px rgba(255,255,255,.15);flex-shrink:0
+    }
+    .status-dot.green{background:var(--green);box-shadow:0 0 14px rgba(34,197,94,.7)}
+    .status-dot.yellow{background:var(--yellow);box-shadow:0 0 14px rgba(250,204,21,.7)}
+    .status-dot.red{background:var(--danger);box-shadow:0 0 14px rgba(248,113,113,.7)}
+
+    .plans{padding:30px 20px 70px}
+    .section-title{text-align:center;margin-bottom:26px}
+    .section-title h2{font-size:34px;margin-bottom:8px}
+    .section-title p{color:rgba(255,255,255,.78);font-size:15px}
+
+    .plans-container{max-width:980px;margin:auto;display:flex;flex-direction:column;gap:18px}
+
+    .plan{
+      display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px;
+      border-radius:26px;background:linear-gradient(135deg,var(--glass1),var(--glass2));
+      border:1px solid var(--border);backdrop-filter:blur(18px);box-shadow:var(--shadow);
+      transition:.3s ease;position:relative;overflow:hidden;animation:fadeUp .9s ease
+    }
+    .plan::before{
+      content:"";position:absolute;top:-50px;left:-50px;width:140px;height:140px;
+      background:radial-gradient(circle,rgba(196,0,0,.12),transparent 70%);pointer-events:none
+    }
+    .plan:hover{
+      transform:translateY(-5px) scale(1.01);
+      border-color:rgba(196,0,0,.28);
+      box-shadow:0 24px 50px rgba(0,0,0,.38),0 0 24px rgba(196,0,0,.1)
+    }
+    .plan.featured{
+      border-color:rgba(196,0,0,.30);
+      box-shadow:0 24px 50px rgba(0,0,0,.36),0 0 28px rgba(196,0,0,.12)
+    }
+
+    .plan-left{display:flex;align-items:center;gap:18px;text-align:start}
+    .plan-tag{
+      min-width:74px;height:74px;border-radius:22px;background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;
+      font-family:"Bebas Neue",sans-serif;font-size:30px;letter-spacing:2px;color:#fff;flex-shrink:0
+    }
+    .plan-text h3{font-family:"Bebas Neue",sans-serif;font-size:34px;letter-spacing:2px;margin-bottom:4px}
+    .plan-text p{color:rgba(255,255,255,.78);font-size:14px;line-height:1.8}
+    .plan-right{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:flex-end}
+    .price{
+      font-family:"Bebas Neue",sans-serif;font-size:56px;color:var(--red);letter-spacing:2px;
+      text-shadow:0 0 14px rgba(196,0,0,.2);min-width:110px;text-align:center
+    }
+
+    .results{padding:10px 20px 150px}
+    .slider{
+      position:relative;max-width:760px;margin:auto;overflow:hidden;border-radius:28px;
+      background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+      backdrop-filter:blur(12px);box-shadow:0 16px 35px rgba(0,0,0,.26);direction:ltr
+    }
+    .slides{display:flex;transition:transform .6s ease;width:100%}
+    .slides img{width:100%;flex:0 0 100%;display:block;aspect-ratio:4/5;object-fit:cover}
+    .slide-btn{
+      position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);
+      border:1px solid rgba(255,255,255,.15);color:#fff;font-size:28px;width:48px;height:48px;
+      border-radius:50%;cursor:pointer;z-index:5;transition:.25s ease
+    }
+    .slide-btn:hover{background:rgba(196,0,0,.72);transform:translateY(-50%) scale(1.08)}
+    .slide-btn.left{left:14px}
+    .slide-btn.right{right:14px}
+    .dots{display:flex;justify-content:center;gap:8px;margin-top:18px}
+    .dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:.25s ease}
+    .dot.active{background:var(--red);box-shadow:0 0 12px rgba(196,0,0,.35);transform:scale(1.2)}
+
+    .apple-footer{position:relative;padding:70px 20px 50px;overflow:hidden}
+    .apple-footer-line{
+      width:100%;max-width:1100px;height:1px;margin:0 auto 22px;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),rgba(255,255,255,.35),rgba(255,255,255,.12),transparent);
+      position:relative
+    }
+    .apple-footer-line::after{
+      content:"";position:absolute;top:0;left:-30%;width:30%;height:1px;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);
+      animation:footerSweep 5s linear infinite
+    }
+    .apple-footer-glow{
+      width:100%;max-width:900px;height:80px;margin:0 auto;
+      background:radial-gradient(ellipse at center,rgba(255,255,255,.12),transparent 70%);
+      filter:blur(18px);opacity:.9
+    }
+    .apple-footer-text{text-align:center;color:rgba(255,255,255,.52);font-size:13px;margin-top:10px;letter-spacing:.5px}
+
+    .overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;justify-content:center;align-items:center;
+      z-index:999;padding:20px;overflow-y:auto
+    }
+    .overlay.active{display:flex}
+
+    .card{
+      width:100%;max-width:540px;background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:30px;text-align:center;
+      backdrop-filter:blur(18px);box-shadow:0 22px 50px rgba(0,0,0,.38);animation:zoomIn .3s ease
+    }
+    .profile-card,.workouts-card{max-width:900px;text-align:initial}
+    .card h3{margin-bottom:10px;font-size:28px;text-align:center}
+    .card p{color:#bbb;margin-bottom:18px;line-height:1.8;font-size:14px;text-align:center}
+
+    .form-grid{display:grid;gap:12px;margin-top:14px}
+    .form-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+
+    input{
+      width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.08);color:#fff;outline:none;font-family:inherit;font-size:14px
+    }
+    input::placeholder{color:#999}
+    input:focus{border-color:rgba(196,0,0,.35);box-shadow:0 0 0 3px rgba(196,0,0,.12)}
+    input[type="date"]{color-scheme:dark}
+    .checkbox-row{display:flex;align-items:center;gap:10px;margin-top:12px;color:#ddd;font-size:14px;justify-content:flex-start}
+    .checkbox-row input{width:auto;margin:0;accent-color:var(--red)}
+    .link-row{margin-top:12px;text-align:center}
+    .link-btn{background:none;border:none;color:#fff;text-decoration:underline;cursor:pointer;font-size:14px;font-family:inherit;opacity:.9}
+    .link-btn:hover{opacity:1;color:#ffd7d7}
+    .note{margin-top:14px;color:#72ff9c;font-size:14px;font-weight:700;line-height:1.8;white-space:pre-wrap}
+    .error{margin-top:14px;color:#ff9f9f;font-size:14px;font-weight:700;line-height:1.8;white-space:pre-wrap}
+    .saving{opacity:.72;pointer-events:none}
+
+    .profile-top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:24px;justify-content:space-between}
+    .avatar-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+    .avatar-click{
+      width:88px;height:88px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14);
+      display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 20px rgba(255,255,255,.06);
+      flex-shrink:0;cursor:pointer;transition:.25s ease
+    }
+    .avatar-click:hover{transform:scale(1.03);border-color:rgba(196,0,0,.35)}
+    .avatar-click img{width:100%;height:100%;object-fit:cover}
+    .avatar-fallback{font-size:30px;color:#fff;font-weight:900}
+    .avatar-actions{display:flex;flex-direction:column;gap:10px}
+    .hidden-file{display:none}
+
+    .profile-sections{display:grid;gap:18px}
+    .profile-block{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:18px}
+    .profile-block h4{font-size:18px;margin-bottom:14px}
+
+    .subs-list,.invoice-list,.weeks-list,.cats-list,.videos-list{display:grid;gap:12px}
+    .sub-item,.invoice-item,.week-item,.cat-item,.video-item{
+      display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;
+      background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px
+    }
+    .sub-main,.invoice-main,.week-main,.cat-main,.video-main{display:grid;gap:4px}
+    .sub-plan,.invoice-number,.week-title,.cat-title,.video-title{font-weight:800;font-size:16px}
+    .sub-meta,.invoice-meta,.week-meta,.cat-meta,.video-meta{font-size:13px;color:rgba(255,255,255,.68)}
+
+    .sub-status-badge{
+      display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;
+      font-size:13px;font-weight:800;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06)
+    }
+    .sub-status-badge.green{color:#bbf7d0;border-color:rgba(34,197,94,.35)}
+    .sub-status-badge.yellow{color:#fef08a;border-color:rgba(250,204,21,.35)}
+    .sub-status-badge.red{color:#fecaca;border-color:rgba(248,113,113,.35)}
+
+    .actions-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+    .cancel-box{max-width:460px}
+    .cancel-email{
+      display:inline-block;margin-top:12px;color:#fff;font-weight:800;text-decoration:none;
+      padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)
+    }
+    .cancel-email:hover{background:rgba(255,255,255,.12)}
+
+    .workouts-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+    .workouts-stage-title{font-size:18px;font-weight:800}
+    .video-player{
+      width:100%;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#000;margin-bottom:14px
+    }
+    .video-player iframe{width:100%;height:420px;border:none;display:block}
+    .hidden{display:none !important}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes zoomIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+    @keyframes footerSweep{0%{left:-30%}100%{left:130%}}
+
+    @media (max-width:768px){
+      .hero{padding:70px 18px 30px}
+      .plan{flex-direction:column;align-items:stretch;text-align:center}
+      .plan-left,.plan-right{width:100%;justify-content:center;text-align:center}
+      .plan-left{flex-direction:column}
+      .price{width:100%}
+      .btn{width:100%}
+      .logo{font-size:22px;gap:8px}
+      .logo-badge{width:40px;height:40px}
+      .logo-svg{width:24px;height:24px}
+      .slide-btn{width:42px;height:42px;font-size:24px}
+      .form-two,.choice-grid{grid-template-columns:1fr}
+      .profile-top{justify-content:center}
+      .video-player iframe{height:230px}
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">
+      <div class="logo-badge" aria-hidden="true">
+        <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="27" width="8" height="10" rx="2" fill="#ffffff"/>
+          <rect x="12" y="23" width="6" height="18" rx="2" fill="#c40000"/>
+          <rect x="18" y="29" width="28" height="6" rx="3" fill="#ffffff"/>
+          <rect x="46" y="23" width="6" height="18" rx="2" fill="#c40000"/>
+          <rect x="52" y="27" width="8" height="10" rx="2" fill="#ffffff"/>
+        </svg>
+      </div>
+      <span class="gray">PRACTICE WITH</span>
+      <span class="red">FAHAD</span>
+    </div>
+
+    <div class="nav-actions">
+      <button onclick="toggleLang()" class="nav-btn" id="langBtn">EN</button>
+      <button onclick="openDirectLogin()" class="nav-btn" id="loginNavBtn">تسجيل الدخول</button>
+      <button onclick="openAdminPanel()" class="nav-btn primary" id="adminTrigger" style="display:none">لوحة الإدارة</button>
+      <div class="profile-trigger" id="profileTrigger" onclick="openProfile()"><span>👤</span></div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-badge" id="heroBadge" data-i18n="heroBadge">PREMIUM FITNESS PLATFORM</div>
+    <h1><span class="gray">PRACTICE WITH</span><br><span class="red">FAHAD</span></h1>
+    <p id="heroText" data-i18n="heroText">اختر باقتك وابدأ رحلتك بشكل احترافي</p>
+
+    <div class="status-chip" id="heroStatusChip">
+      <span class="status-dot red" id="heroStatusDot"></span>
+      <span id="heroStatusText">الحالة</span>
+    </div>
+  </section>
+
+  <section class="plans">
+    <div class="section-title">
+      <h2 id="plansTitle" data-i18n="plansTitle">الباقات</h2>
+      <p id="plansSub" data-i18n="plansSub">اختر الخطة المناسبة لك ثم أكمل الاشتراك</p>
+    </div>
+
+    <div class="plans-container">
+      <div class="plan">
+        <div class="plan-left">
+          <div class="plan-tag">1M</div>
+          <div class="plan-text">
+            <h3>1M</h3>
+            <p class="plan-desc" data-i18n="plan1Desc">باقة شهر واحد لبداية قوية ومنظمة</p>
+          </div>
+        </div>
+        <div class="plan-right">
+          <div class="price">$60</div>
+          <button class="btn primary" onclick="handlePlanAction('1M',60)" data-i18n="subscribeBtn">اشترك</button>
+        </div>
+      </div>
+
+      <div class="plan featured">
+        <div class="plan-left">
+          <div class="plan-tag">3M</div>
+          <div class="plan-text">
+            <h3>3M</h3>
+            <p class="plan-desc" data-i18n="plan3Desc">ثلاثة أشهر لتطور أوضح ونتائج أقوى</p>
+          </div>
+        </div>
+        <div class="plan-right">
+          <div class="price">$150</div>
+          <button class="btn primary" onclick="handlePlanAction('3M',150)" data-i18n="subscribeBtn">اشترك</button>
+        </div>
+      </div>
+
+      <div class="plan">
+        <div class="plan-left">
+          <div class="plan-tag">6M</div>
+          <div class="plan-text">
+            <h3>6M</h3>
+            <p class="plan-desc" data-i18n="plan6Desc">ستة أشهر للالتزام الحقيقي والتحول الكبير</p>
+          </div>
+        </div>
+        <div class="plan-right">
+          <div class="price">$250</div>
+          <button class="btn primary" onclick="handlePlanAction('6M',250)" data-i18n="subscribeBtn">اشترك</button>
+        </div>
+      </div>
+
+      <div class="plan">
+        <div class="plan-left">
+          <div class="plan-tag">1Y</div>
+          <div class="plan-text">
+            <h3>1Y</h3>
+            <p class="plan-desc" data-i18n="plan12Desc">خطة سنوية لأقصى التزام وأعلى النتائج</p>
+          </div>
+        </div>
+        <div class="plan-right">
+          <div class="price">$550</div>
+          <button class="btn primary" onclick="handlePlanAction('1Y',550)" data-i18n="subscribeBtn">اشترك</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="results">
+    <div class="section-title">
+      <h2 id="resultsTitle" data-i18n="resultsTitle">نتائج العملاء</h2>
+      <p id="resultsSub" data-i18n="resultsSub">تحولات حقيقية مع تمرن مع فهد</p>
+    </div>
+
+    <div class="slider">
+      <button class="slide-btn left" onclick="prevSlide()">‹</button>
+      <div class="slides" id="slides">
+        <img src="1.jpeg" alt="result1">
+        <img src="2.jpeg" alt="result2">
+        <img src="3.jpeg" alt="result3">
+        <img src="4.jpeg" alt="result4">
+      </div>
+      <button class="slide-btn right" onclick="nextSlide()">›</button>
+    </div>
+
+    <div class="dots" id="dots">
+      <span class="dot active" onclick="goToSlide(0)"></span>
+      <span class="dot" onclick="goToSlide(1)"></span>
+      <span class="dot" onclick="goToSlide(2)"></span>
+      <span class="dot" onclick="goToSlide(3)"></span>
+    </div>
+  </section>
+
+  <footer class="apple-footer">
+    <div class="apple-footer-line"></div>
+    <div class="apple-footer-glow"></div>
+    <div class="apple-footer-text">PRACTICE WITH FAHAD © 2026</div>
+  </footer>
+
+  <!-- الدفع -->
+  <div class="overlay" id="paypalOverlay">
+    <div class="card paypal-card">
+      <h3 id="paypalTitle" data-i18n="paypalTitle">إتمام الدفع</h3>
+      <p id="paypalSub" data-i18n="paypalSub">اضغط زر PayPal فقط لإكمال الدفع للباقة المختارة</p>
+      <div class="note" id="paypalPlanNote"></div>
+      <div class="paypal-box">
+        <div id="paypalButtonsContainer"></div>
+      </div>
+      <div class="error" id="paypalError"></div>
+    </div>
+  </div>
+
+  <!-- إنشاء حساب -->
+  <div class="overlay" id="registerOverlay">
+    <div class="card" id="registerCard">
+      <h3 id="registerTitle" data-i18n="registerTitle">إنشاء الحساب بعد الدفع</h3>
+      <p id="registerSub" data-i18n="registerSub">بعد نجاح الدفع، أدخل بياناتك لإنشاء الحساب</p>
+
+      <div class="form-grid">
+        <input id="regFullName" placeholder="الاسم الكامل">
+        <input id="regEmail" type="email" placeholder="الإيميل">
+        <input id="regPassword" type="password" placeholder="كلمة المرور">
+        <input id="regConfirmPassword" type="password" placeholder="تأكيد كلمة المرور">
+        <input id="regPhone" type="tel" placeholder="رقم الهاتف">
+        <input id="regBirthDate" type="date">
+      </div>
+
+      <label class="checkbox-row">
+        <input id="regRobotCheck" type="checkbox">
+        <span id="robotLabel" data-i18n="robotLabel">أنا لست روبوت</span>
+      </label>
+
+      <button class="btn primary full" id="registerSaveBtn" onclick="registerAndSubscribe()" data-i18n="createAccountBtn">إنشاء الحساب</button>
+      <div class="note" id="registerPlanNote"></div>
+      <div class="error" id="registerError"></div>
+
+      <div class="link-row"><button class="link-btn" id="goLoginFromRegisterBtn" onclick="openLoginAfterPayment()" data-i18n="alreadyHaveAccount">عندي حساب بالفعل؟ تسجيل الدخول</button></div>
+
+      <div class="actions-row">
+        <button class="btn secondary" onclick="closeOverlay('registerOverlay')" id="registerCloseBtn" data-i18n="closeBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- تسجيل دخول -->
+  <div class="overlay" id="loginOverlay">
+    <div class="card" id="loginCard">
+      <h3 id="loginTitle" data-i18n="loginTitle">تسجيل الدخول</h3>
+      <p id="loginSub" data-i18n="loginSub">ادخل إلى حسابك لتفعيل الاشتراك المدفوع</p>
+
+      <div class="form-grid">
+        <input id="loginEmail" type="email" placeholder="الإيميل">
+        <input id="loginPassword" type="password" placeholder="كلمة المرور">
+      </div>
+
+      <button class="btn primary full" id="loginSubmitBtn" onclick="loginUser()" data-i18n="loginBtn">دخول</button>
+
+      <div class="link-row">
+        <button class="link-btn" onclick="openForgotPassword()" id="forgotPasswordBtn" data-i18n="forgotPasswordBtn">نسيت كلمة المرور؟</button>
+      </div>
+
+      <div class="note" id="loginNote"></div>
+      <div class="error" id="loginError"></div>
+
+      <div class="actions-row">
+        <button class="btn secondary" onclick="closeOverlay('loginOverlay')" id="loginCloseBtn" data-i18n="closeBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نسيت كلمة المرور -->
+  <div class="overlay" id="forgotOverlay">
+    <div class="card" id="forgotCard">
+      <h3 id="forgotTitle" data-i18n="forgotTitle">نسيت كلمة المرور</h3>
+      <p id="forgotSub" data-i18n="forgotSub">أدخل إيميلك وسنرسل لك رابط إعادة التعيين</p>
+
+      <div class="form-grid">
+        <input id="forgotEmail" type="email" placeholder="الإيميل">
+      </div>
+
+      <button class="btn primary full" id="forgotSubmitBtn" onclick="sendResetLink()" data-i18n="sendLinkBtn">إرسال الرابط</button>
+      <div class="note" id="forgotNote"></div>
+      <div class="error" id="forgotError"></div>
+
+      <div class="actions-row">
+        <button class="btn secondary" onclick="closeOverlay('forgotOverlay')" data-i18n="closeBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- تغيير كلمة المرور -->
+  <div class="overlay" id="resetOverlay">
+    <div class="card" id="resetCard">
+      <h3 id="resetTitle" data-i18n="resetTitle">تعيين كلمة مرور جديدة</h3>
+      <p id="resetSub" data-i18n="resetSub">أدخل كلمة المرور الجديدة</p>
+
+      <div class="form-grid">
+        <input id="resetPassword" type="password" placeholder="كلمة المرور الجديدة">
+        <input id="resetConfirmPassword" type="password" placeholder="تأكيد كلمة المرور الجديدة">
+      </div>
+
+      <button class="btn primary full" id="resetSubmitBtn" onclick="resetPasswordNow()" data-i18n="savePasswordBtn">حفظ كلمة المرور</button>
+      <div class="note" id="resetNote"></div>
+      <div class="error" id="resetError"></div>
+
+      <div class="actions-row">
+        <button class="btn secondary" onclick="closeOverlay('resetOverlay')" data-i18n="closeBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- البروفايل -->
+  <div class="overlay" id="profileOverlay">
+    <div class="card profile-card">
+      <h3 id="profileTitle" data-i18n="profileTitle">البروفايل</h3>
+      <p id="profileSub" data-i18n="profileSub">بياناتك الشخصية واشتراكك وفواتيرك</p>
+
+      <div class="profile-top">
+        <div class="avatar-wrap">
+          <label class="avatar-click" id="avatarClick" for="avatarInput">
+            <span class="avatar-fallback" id="avatarFallback">A</span>
+          </label>
+
+          <div class="avatar-actions">
+            <input type="file" accept="image/*" class="hidden-file" id="avatarInput" />
+            <button class="btn secondary" onclick="saveProfile()" id="saveProfileBtn" data-i18n="saveDataBtn">حفظ البيانات</button>
+          </div>
+        </div>
+
+        <div class="status-chip" style="display:flex">
+          <span class="status-dot red" id="profileStatusDot"></span>
+          <span id="profileStatusText">الحالة</span>
+        </div>
+      </div>
+
+      <div class="profile-sections">
+        <div class="profile-block">
+          <h4 id="personalInfoTitle" data-i18n="personalInfoTitle">المعلومات الشخصية</h4>
+          <div class="form-two">
+            <input id="profileFullName" placeholder="الاسم الكامل">
+            <input id="profilePhone" placeholder="رقم الهاتف">
+            <input id="profileBirthDate" type="date">
+            <input id="profileEmail" placeholder="الإيميل" disabled>
+          </div>
+        </div>
+
+        <div class="profile-block">
+          <h4 id="subscriptionTitle" data-i18n="subscriptionTitle">الاشتراك</h4>
+          <div class="subs-list" id="subsList"></div>
+        </div>
+
+        <div class="profile-block">
+          <h4 id="invoicesTitle" data-i18n="invoicesTitle">الفواتير</h4>
+          <div class="invoice-list" id="invoiceList"></div>
+        </div>
+      </div>
+
+      <div class="note" id="profileNote"></div>
+      <div class="error" id="profileError"></div>
+
+      <div class="actions-row">
+        <button class="btn primary" onclick="openWorkouts()" id="workoutsBtn" data-i18n="workoutsBtn">التمارين</button>
+        <button class="btn danger" onclick="openCancelModal()" id="cancelSubscriptionBtn" data-i18n="cancelSubscriptionBtn">إلغاء الاشتراك</button>
+        <button class="btn secondary" onclick="logout()" id="logoutBtn" data-i18n="logoutBtn">تسجيل خروج</button>
+        <button class="btn secondary" onclick="closeOverlay('profileOverlay')" data-i18n="closeBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الغاء الاشتراك -->
+  <div class="overlay" id="cancelOverlay">
+    <div class="card cancel-box">
+      <h3 id="cancelTitle" data-i18n="cancelTitle">إلغاء الاشتراك</h3>
+      <p id="cancelSub" data-i18n="cancelSub">لإلغاء الإشتراك تواصل مع المدرب</p>
+      <a class="cancel-email" href="mailto:Info@alshiblawi.com">Info@alshiblawi.com</a>
+      <div class="actions-row">
+        <button class="btn secondary" onclick="closeOverlay('cancelOverlay')" data-i18n="closeBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- التمارين -->
+  <div class="overlay" id="workoutsOverlay">
+    <div class="card workouts-card">
+      <div class="workouts-top">
+        <div class="workouts-stage-title" id="workoutsHeaderTitle">التمارين</div>
+        <div class="actions-row" style="margin-top:0">
+          <button class="btn secondary" onclick="goBackWorkouts()" id="backBtn" data-i18n="backBtn">رجوع</button>
+          <button class="btn secondary" onclick="closeOverlay('workoutsOverlay')" data-i18n="closeBtn">إغلاق</button>
+        </div>
+      </div>
+
+      <div id="weeksStage">
+        <div class="weeks-list" id="weeksList"></div>
+      </div>
+
+      <div id="catsStage" class="hidden">
+        <div class="cats-list" id="catsList"></div>
+      </div>
+
+      <div id="videosStage" class="hidden">
+        <div class="video-player">
+          <iframe id="videoFrame" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="videos-list" id="videosList"></div>
+      </div>
+
+      <div class="note" id="workoutsNote"></div>
+      <div class="error" id="workoutsError"></div>
+    </div>
+  </div>
+
+
+  <!-- الادمن -->
+  <div class="overlay" id="adminOverlay">
+    <div class="card workouts-card">
+      <div class="workouts-top">
+        <div class="workouts-stage-title" id="adminHeaderTitle">لوحة الإدارة</div>
+        <div class="actions-row" style="margin-top:0">
+          <button class="btn secondary" id="adminRefreshBtn" onclick="loadAdminData()">تحديث</button>
+          <button class="btn secondary" onclick="closeOverlay('adminOverlay')">إغلاق</button>
+        </div>
+      </div>
+
+      <div class="profile-sections">
+        <div class="profile-block">
+          <h4 id="adminStatsTitle">إحصائيات سريعة</h4>
+          <div class="subs-list" id="adminStatsList"></div>
+        </div>
+
+        <div class="profile-block">
+          <h4 id="adminUsersTitle">المستخدمون</h4>
+          <div class="subs-list" id="adminUsersList"></div>
+        </div>
+
+        <div class="profile-block">
+          <h4 id="adminSubsTitle">الاشتراكات</h4>
+          <div class="subs-list" id="adminSubsList"></div>
+        </div>
+
+        <div class="profile-block">
+          <h4 id="adminInvoicesTitle">الفواتير</h4>
+          <div class="invoice-list" id="adminInvoicesList"></div>
+        </div>
+      </div>
+
+      <div class="note" id="adminNote"></div>
+      <div class="error" id="adminError"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://uewluhdsjzilhizctajx.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVld2x1aGRzanppbGhpemN0YWp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU3NTQwNzgsImV4cCI6MjA5MTMzMDA3OH0.9AMhJzr4PHywvmWezKDUjbQJ2hBxKfVPIhyqpej3aTA";
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const ADMIN_EMAIL = "alshblawi92@gmail.com";
+
+    let lang = "ar";
+    let currentSlide = 0;
+    const totalSlides = 4;
+    let autoSlide = null;
+    let currentUser = null;
+    let selectedPlan = null;
+    let selectedPrice = null;
+    let activeSubscription = null;
+    let workoutsStage = "weeks";
+    let currentWorkoutWeek = 1;
+    let paypalButtonsRendered = false;
+    let pendingPayment = null;
+    let pendingProfile = null;
+
+    const workoutCategories = {
+      Chest: [
+        "https://player.vimeo.com/video/304652382?autoplay=1",
+        "https://player.vimeo.com/video/304656291?autoplay=1",
+        "https://player.vimeo.com/video/304652257?autoplay=1",
+        "https://player.vimeo.com/video/305293638?autoplay=1",
+        "https://player.vimeo.com/video/305293922?autoplay=1",
+        "https://player.vimeo.com/video/304658843?autoplay=1"
+      ],
+      Arms: [
+        "https://player.vimeo.com/video/304659270?autoplay=1",
+        "https://player.vimeo.com/video/305293012?autoplay=1",
+        "https://player.vimeo.com/video/304561383?autoplay=1",
+        "https://player.vimeo.com/video/304776714?autoplay=1",
+        "https://player.vimeo.com/video/304564668?autoplay=1",
+        "https://player.vimeo.com/video/304561260?autoplay=1",
+        "https://player.vimeo.com/video/304652716?autoplay=1",
+        "https://player.vimeo.com/video/305293814?autoplay=1"
+      ],
+      Back: [
+        "https://player.vimeo.com/video/305293527?autoplay=1",
+        "https://player.vimeo.com/video/304658182?autoplay=1",
+        "https://player.vimeo.com/video/304658149?autoplay=1",
+        "https://player.vimeo.com/video/305293038?autoplay=1"
+      ],
+      Shoulder: [
+        "https://player.vimeo.com/video/304658590?autoplay=1",
+        "https://player.vimeo.com/video/304659532?autoplay=1",
+        "https://player.vimeo.com/video/304656041?autoplay=1",
+        "https://player.vimeo.com/video/304561351?autoplay=1",
+        "https://player.vimeo.com/video/304658714?autoplay=1"
+      ],
+      Leg: [
+        "https://player.vimeo.com/video/304559236?autoplay=1",
+        "https://player.vimeo.com/video/304559218?autoplay=1",
+        "https://player.vimeo.com/video/305293858?autoplay=1",
+        "https://player.vimeo.com/video/305293543?autoplay=1",
+        "https://player.vimeo.com/video/305293512?autoplay=1",
+        "https://player.vimeo.com/video/304563624?autoplay=1",
+        "https://player.vimeo.com/video/304656106?autoplay=1",
+        "https://player.vimeo.com/video/304659343?autoplay=1",
+        "https://player.vimeo.com/video/304658215?autoplay=1",
+        "https://player.vimeo.com/video/305292915?autoplay=1"
+      ],
+      Abs: [
+        "https://player.vimeo.com/video/304655978?autoplay=1",
+        "https://player.vimeo.com/video/304563760?autoplay=1",
+        "https://player.vimeo.com/video/304565679?autoplay=1",
+        "https://player.vimeo.com/video/304656475?autoplay=1",
+        "https://player.vimeo.com/video/304656225?autoplay=1"
+      ]
+    };
+
+
+    const translations = {
+      ar: {
+        heroBadge: "PREMIUM FITNESS PLATFORM",
+        heroText: "اختر باقتك وابدأ رحلتك بشكل احترافي",
+        plansTitle: "الباقات",
+        plansSub: "اختر الخطة المناسبة لك ثم أكمل الاشتراك",
+        resultsTitle: "نتائج العملاء",
+        resultsSub: "تحولات حقيقية مع تمرن مع فهد",
+        plan1Desc: "باقة شهر واحد لبداية قوية ومنظمة",
+        plan3Desc: "ثلاثة أشهر لتطور أوضح ونتائج أقوى",
+        plan6Desc: "ستة أشهر للالتزام الحقيقي والتحول الكبير",
+        plan12Desc: "خطة سنوية لأقصى التزام وأعلى النتائج",
+        subscribeBtn: "اشترك",
+        paypalTitle: "إتمام الدفع",
+        paypalSub: "اضغط زر PayPal فقط لإكمال الدفع للباقة المختارة",
+        registerTitle: "إنشاء الحساب بعد الدفع",
+        registerSub: "بعد نجاح الدفع، أدخل بياناتك لإنشاء الحساب",
+        robotLabel: "أنا لست روبوت",
+        createAccountBtn: "إنشاء الحساب",
+        alreadyHaveAccount: "عندي حساب بالفعل؟ تسجيل الدخول",
+        loginTitle: "تسجيل الدخول",
+        loginSub: "ادخل إلى حسابك لتفعيل الاشتراك المدفوع",
+        loginBtn: "دخول",
+        forgotPasswordBtn: "نسيت كلمة المرور؟",
+        forgotTitle: "نسيت كلمة المرور",
+        forgotSub: "أدخل إيميلك وسنرسل لك رابط إعادة التعيين",
+        sendLinkBtn: "إرسال الرابط",
+        resetTitle: "تعيين كلمة مرور جديدة",
+        resetSub: "أدخل كلمة المرور الجديدة",
+        savePasswordBtn: "حفظ كلمة المرور",
+        profileTitle: "البروفايل",
+        profileSub: "بياناتك الشخصية واشتراكك وفواتيرك",
+        personalInfoTitle: "المعلومات الشخصية",
+        subscriptionTitle: "الاشتراك",
+        invoicesTitle: "الفواتير",
+        saveDataBtn: "حفظ البيانات",
+        workoutsBtn: "التمارين",
+        cancelSubscriptionBtn: "إلغاء الاشتراك",
+        logoutBtn: "تسجيل خروج",
+        cancelTitle: "إلغاء الاشتراك",
+        cancelSub: "لإلغاء الإشتراك تواصل مع المدرب",
+        backBtn: "رجوع",
+        closeBtn: "إغلاق",
+        adminPanelBtn: "لوحة الإدارة",
+        loginNavBtn: "تسجيل الدخول",
+        adminHeaderTitle: "لوحة الإدارة",
+        adminRefreshBtn: "تحديث",
+        adminStatsTitle: "إحصائيات سريعة",
+        adminUsersTitle: "المستخدمون",
+        adminSubsTitle: "الاشتراكات",
+        adminInvoicesTitle: "الفواتير"
+      },
+      en: {
+        heroBadge: "PREMIUM FITNESS PLATFORM",
+        heroText: "Choose your plan and start your journey professionally",
+        plansTitle: "Plans",
+        plansSub: "Choose the right plan and complete your subscription",
+        resultsTitle: "Client Results",
+        resultsSub: "Real transformations with Practice With Fahad",
+        plan1Desc: "One month plan for a strong and organized start",
+        plan3Desc: "Three months for clearer progress and stronger results",
+        plan6Desc: "Six months for real commitment and major transformation",
+        plan12Desc: "Yearly plan for maximum commitment and top results",
+        subscribeBtn: "Subscribe",
+        paypalTitle: "Complete Payment",
+        paypalSub: "Use the PayPal button only to complete your selected plan",
+        registerTitle: "Create Account After Payment",
+        registerSub: "After successful payment, enter your details to create your account",
+        robotLabel: "I am not a robot",
+        createAccountBtn: "Create Account",
+        alreadyHaveAccount: "Already have an account? Log in",
+        loginTitle: "Log In",
+        loginSub: "Log in to activate your paid subscription",
+        loginBtn: "Log In",
+        forgotPasswordBtn: "Forgot password?",
+        forgotTitle: "Forgot Password",
+        forgotSub: "Enter your email and we will send you a reset link",
+        sendLinkBtn: "Send Link",
+        resetTitle: "Set New Password",
+        resetSub: "Enter your new password",
+        savePasswordBtn: "Save Password",
+        profileTitle: "Profile",
+        profileSub: "Your personal info, subscription, and invoices",
+        personalInfoTitle: "Personal Information",
+        subscriptionTitle: "Subscription",
+        invoicesTitle: "Invoices",
+        saveDataBtn: "Save Details",
+        workoutsBtn: "Workouts",
+        cancelSubscriptionBtn: "Cancel Subscription",
+        logoutBtn: "Log Out",
+        cancelTitle: "Cancel Subscription",
+        cancelSub: "To cancel your subscription, contact the coach",
+        backBtn: "Back",
+        closeBtn: "Close",
+        adminPanelBtn: "Admin Panel",
+        loginNavBtn: "Login",
+        adminHeaderTitle: "Admin Panel",
+        adminRefreshBtn: "Refresh",
+        adminStatsTitle: "Quick Stats",
+        adminUsersTitle: "Users",
+        adminSubsTitle: "Subscriptions",
+        adminInvoicesTitle: "Invoices"
+      }
+    };
+
+
+    function isAdminUser(user = currentUser){
+      return ((user?.email || "").trim().toLowerCase() === ADMIN_EMAIL);
+    }
+
+    function currentT(key){
+      return translations[lang]?.[key] || translations.ar[key] || key;
+    }
+
+    function applyTranslations(){
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").innerText = lang === "ar" ? "EN" : "AR";
+      document.querySelectorAll("[data-i18n]").forEach(el=>{
+        const key = el.getAttribute("data-i18n");
+        el.textContent = currentT(key);
+      });
+      const adminTrigger = document.getElementById("adminTrigger");
+      if(adminTrigger) adminTrigger.textContent = currentT("adminPanelBtn");
+      const adminHeaderTitle = document.getElementById("adminHeaderTitle");
+      if(adminHeaderTitle) adminHeaderTitle.textContent = currentT("adminHeaderTitle");
+      const adminRefreshBtn = document.getElementById("adminRefreshBtn");
+      if(adminRefreshBtn) adminRefreshBtn.textContent = currentT("adminRefreshBtn");
+      const adminStatsTitle = document.getElementById("adminStatsTitle");
+      if(adminStatsTitle) adminStatsTitle.textContent = currentT("adminStatsTitle");
+      const adminUsersTitle = document.getElementById("adminUsersTitle");
+      if(adminUsersTitle) adminUsersTitle.textContent = currentT("adminUsersTitle");
+      const adminSubsTitle = document.getElementById("adminSubsTitle");
+      if(adminSubsTitle) adminSubsTitle.textContent = currentT("adminSubsTitle");
+      const adminInvoicesTitle = document.getElementById("adminInvoicesTitle");
+      if(adminInvoicesTitle) adminInvoicesTitle.textContent = currentT("adminInvoicesTitle");
+      updateHeroStatus();
+      renderDynamicTexts();
+    }
+
+    function renderDynamicTexts(){
+      if(selectedPlan && selectedPrice){
+        const paidMsg = lang === "ar"
+          ? `✅ الباقة المختارة: ${selectedPlan} / $${selectedPrice}`
+          : `✅ Selected plan: ${selectedPlan} / $${selectedPrice}`;
+        const planNote = document.getElementById("paypalPlanNote");
+        if(planNote && document.getElementById("paypalOverlay").classList.contains("active")){
+          planNote.textContent = paidMsg;
+        }
+      }
+
+      const pending = loadPendingPayment();
+      if(pending){
+        const registerNote = document.getElementById("registerPlanNote");
+        if(registerNote){
+          registerNote.textContent = lang === "ar"
+            ? `✅ تم الدفع لباقة ${pending.plan} / $${pending.price}`
+            : `✅ Payment completed for ${pending.plan} / $${pending.price}`;
+        }
+
+        const loginNote = document.getElementById("loginNote");
+        if(loginNote && !loginNote.dataset.locked){
+          loginNote.textContent = lang === "ar"
+            ? `✅ تم الدفع لباقة ${pending.plan}. سجّل دخولك لتفعيل الاشتراك.`
+            : `✅ Payment completed for ${pending.plan}. Log in to activate your subscription.`;
+        }
+      }
+    }
+
+    function setInputPlaceholders(){
+      const placeholders = {
+        regFullName: { ar: "الاسم الكامل", en: "Full name" },
+        regEmail: { ar: "الإيميل", en: "Email" },
+        regPassword: { ar: "كلمة المرور", en: "Password" },
+        regConfirmPassword: { ar: "تأكيد كلمة المرور", en: "Confirm password" },
+        regPhone: { ar: "رقم الهاتف", en: "Phone number" },
+        loginEmail: { ar: "الإيميل", en: "Email" },
+        loginPassword: { ar: "كلمة المرور", en: "Password" },
+        forgotEmail: { ar: "الإيميل", en: "Email" },
+        resetPassword: { ar: "كلمة المرور الجديدة", en: "New password" },
+        resetConfirmPassword: { ar: "تأكيد كلمة المرور الجديدة", en: "Confirm new password" },
+        profileFullName: { ar: "الاسم الكامل", en: "Full name" },
+        profilePhone: { ar: "رقم الهاتف", en: "Phone number" },
+        profileEmail: { ar: "الإيميل", en: "Email" }
+      };
+      Object.entries(placeholders).forEach(([id, value])=>{
+        const el = document.getElementById(id);
+        if(el) el.placeholder = value[lang];
+      });
+    }
+
+    function closeOverlay(id){ document.getElementById(id).classList.remove("active"); }
+    function openOverlay(id){ document.getElementById(id).classList.add("active"); }
+
+    function clearTexts(...ids){
+      ids.forEach(id=>{
+        const el=document.getElementById(id);
+        if(el) el.textContent="";
+      });
+    }
+
+    function invoiceNumber(){
+      return "INV-" + Date.now() + "-" + Math.floor(Math.random() * 9999);
+    }
+
+    function formatDate(dateString){
+      if(!dateString) return "-";
+      return new Date(dateString).toLocaleDateString("en-GB");
+    }
+
+    function getDaysLeft(endDate){
+      if(!endDate) return 0;
+      const diff = new Date(endDate).getTime() - Date.now();
+      return Math.ceil(diff / (1000 * 60 * 60 * 24));
+    }
+
+    function getWeekCount(planName){
+      if(planName === "1M") return 4;
+      if(planName === "3M") return 12;
+      if(planName === "6M") return 24;
+      if(planName === "1Y") return 48;
+      return 4;
+    }
+
+    function addMonths(date, months){
+      const d = new Date(date);
+      d.setMonth(d.getMonth() + months);
+      return d;
+    }
+
+    function calculateEndDate(plan){
+      const start = new Date();
+      if(plan === "1M") return addMonths(start,1);
+      if(plan === "3M") return addMonths(start,3);
+      if(plan === "6M") return addMonths(start,6);
+      if(plan === "1Y"){
+        const d = new Date(start);
+        d.setFullYear(d.getFullYear() + 1);
+        return d;
+      }
+      return addMonths(start,1);
+    }
+
+    function getSubscriptionUi(endDate){
+      const daysLeft = getDaysLeft(endDate);
+      if(daysLeft > 7){
+        return {dotClass:"green", text: lang === "ar" ? `مشترك فعال - باقي ${daysLeft} يوم` : `Active subscription - ${daysLeft} days left`, badgeClass:"green"};
+      }
+      if(daysLeft > 0){
+        return {dotClass:"yellow", text: lang === "ar" ? `قرب انتهاء الاشتراك - باقي ${daysLeft} يوم` : `Expiring soon - ${daysLeft} days left`, badgeClass:"yellow"};
+      }
+      return {dotClass:"red", text: lang === "ar" ? "الاشتراك منتهي" : "Subscription expired", badgeClass:"red"};
+    }
+
+    function updateSlider(){
+      const slides = document.getElementById("slides");
+      const dots = document.querySelectorAll(".dot");
+      slides.style.transform = "translateX(-" + currentSlide * 100 + "%)";
+      dots.forEach((dot,index)=>dot.classList.toggle("active",index===currentSlide));
+    }
+
+    function nextSlide(){
+      currentSlide = (currentSlide + 1) % totalSlides;
+      updateSlider();
+    }
+
+    function prevSlide(){
+      currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+      updateSlider();
+    }
+
+    function goToSlide(index){
+      currentSlide = index;
+      updateSlider();
+    }
+
+    function startAutoSlide(){ autoSlide = setInterval(nextSlide, 4000); }
+    function stopAutoSlide(){ clearInterval(autoSlide); }
+
+    async function ensureProfile(){
+      if(!currentUser) return;
+      const { data } = await supabaseClient.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
+      if(!data){
+        await supabaseClient.from("profiles").insert({
+          id: currentUser.id,
+          full_name: currentUser.user_metadata?.full_name || "",
+          phone: "",
+          birth_date: null,
+          avatar_url: null
+        });
+      }
+    }
+
+    async function getAllSubscriptions(){
+      if(!currentUser) return [];
+      const { data } = await supabaseClient
+        .from("subscriptions")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("end_date", { ascending:false });
+      return data || [];
+    }
+
+    async function getActiveSubscription(){
+      const subs = await getAllSubscriptions();
+      const active = subs.find(s => getDaysLeft(s.end_date) > 0);
+      return active || subs[0] || null;
+    }
+
+    async function updateUIFromProfile(){
+      const trigger = document.getElementById("profileTrigger");
+      const adminTrigger = document.getElementById("adminTrigger");
+      const loginNavBtn = document.getElementById("loginNavBtn");
+
+      if(!currentUser){
+        trigger.style.display = "none";
+        trigger.innerHTML = "<span>👤</span>";
+        if(adminTrigger) adminTrigger.style.display = "none";
+        if(loginNavBtn) loginNavBtn.style.display = "inline-flex";
+        return;
+      }
+
+      if(adminTrigger){
+        adminTrigger.style.display = isAdminUser() ? "inline-flex" : "none";
+      }
+
+      if(loginNavBtn) loginNavBtn.style.display = "none";
+
+      const { data: profile } = await supabaseClient
+        .from("profiles")
+        .select("*")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+      const label = (profile?.full_name || currentUser.email || "U").charAt(0).toUpperCase();
+      trigger.style.display = "flex";
+
+      if(profile?.avatar_url){
+        trigger.innerHTML = `<img src="${profile.avatar_url}" alt="profile">`;
+      } else {
+        trigger.innerHTML = `<span>${label}</span>`;
+      }
+    }
+
+    async function updateHeroStatus(){
+      const chip = document.getElementById("heroStatusChip");
+      const dot = document.getElementById("heroStatusDot");
+      const text = document.getElementById("heroStatusText");
+
+      if(!currentUser){
+        chip.style.display = "none";
+        return;
+      }
+
+      const sub = await getActiveSubscription();
+      activeSubscription = sub;
+
+      if(!sub){
+        chip.style.display = "none";
+        return;
+      }
+
+      chip.style.display = "flex";
+      const ui = getSubscriptionUi(sub.end_date);
+      dot.className = "status-dot " + ui.dotClass;
+      text.textContent = ui.text;
+    }
+
+    async function initUser(){
+      const { data } = await supabaseClient.auth.getUser();
+      currentUser = data.user || null;
+      if(currentUser) await ensureProfile();
+      await updateUIFromProfile();
+      await updateHeroStatus();
+    }
+
+    function parseHashParams(){
+      const hash = window.location.hash.replace(/^#/, "");
+      return new URLSearchParams(hash);
+    }
+
+    async function checkRecoveryMode(){
+      const hashParams = parseHashParams();
+      const type = hashParams.get("type");
+      const accessToken = hashParams.get("access_token");
+      const refreshToken = hashParams.get("refresh_token");
+
+      if(type === "recovery" && accessToken && refreshToken){
+        const { error } = await supabaseClient.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken
+        });
+        if(!error) openOverlay("resetOverlay");
+      }
+    }
+
+
+
+    function savePendingProfile(data){
+      pendingProfile = data;
+      sessionStorage.setItem("pendingProfile", JSON.stringify(data));
+    }
+
+    function loadPendingProfile(){
+      if(pendingProfile) return pendingProfile;
+      try{
+        pendingProfile = JSON.parse(sessionStorage.getItem("pendingProfile") || "null");
+      }catch(_e){
+        pendingProfile = null;
+      }
+      return pendingProfile;
+    }
+
+    function clearPendingProfile(){
+      pendingProfile = null;
+      sessionStorage.removeItem("pendingProfile");
+    }
+
+    function savePendingPayment(data){
+      pendingPayment = data;
+      sessionStorage.setItem("pendingPayment", JSON.stringify(data));
+    }
+
+    function loadPendingPayment(){
+      if(pendingPayment) return pendingPayment;
+      try{
+        pendingPayment = JSON.parse(sessionStorage.getItem("pendingPayment") || "null");
+      }catch(_e){
+        pendingPayment = null;
+      }
+      return pendingPayment;
+    }
+
+    function clearPendingPayment(){
+      pendingPayment = null;
+      sessionStorage.removeItem("pendingPayment");
+    }
+
+    function hasPaidPendingFlow(){
+      const p = loadPendingPayment();
+      return !!(p && p.paid === true && p.plan && p.price);
+    }
+
+    function renderPaypalButton(){
+      const box = document.getElementById("paypalButtonsContainer");
+      const errorBox = document.getElementById("paypalError");
+      box.innerHTML = "";
+      errorBox.textContent = "";
+
+      if(!window.paypal){
+        errorBox.textContent = "PayPal لم يتم تحميله. سو تحديث للصفحة.";
+        return;
+      }
+
+      window.paypal.Buttons({
+        fundingSource: window.paypal.FUNDING.PAYPAL,
+        style: {
+          layout: "vertical",
+          label: "paypal",
+          shape: "pill",
+          height: 48
+        },
+        createOrder: function(data, actions){
+          return actions.order.create({
+            purchase_units: [{
+              amount: {
+                currency_code: "USD",
+                value: String(selectedPrice)
+              },
+              description: "Practice With Fahad - " + selectedPlan
+            }]
+          });
+        },
+        onApprove: async function(data, actions){
+          try{
+            const details = await actions.order.capture();
+            const captureId = details?.purchase_units?.[0]?.payments?.captures?.[0]?.id || null;
+
+            savePendingPayment({
+              paid: true,
+              plan: selectedPlan,
+              price: selectedPrice,
+              paypal_order_id: data.orderID || null,
+              paypal_capture_id: captureId,
+              paid_at: new Date().toISOString()
+            });
+
+            closeOverlay("paypalOverlay");
+            clearTexts("registerError","registerPlanNote","loginError");
+            openRegisterAfterPayment();
+          }catch(err){
+            errorBox.textContent = "فشل تأكيد الدفع. حاول مرة ثانية.";
+          }
+        },
+        onError: function(err){
+          errorBox.textContent = "حدث خطأ في PayPal. حاول مرة ثانية.";
+        },
+        onCancel: function(){
+          errorBox.textContent = "تم إلغاء الدفع.";
+        }
+      }).render("#paypalButtonsContainer");
+    }
+
+    async function finalizePaidSubscriptionForCurrentUser(){
+      const pending = loadPendingPayment();
+
+      if(!currentUser || !pending || !pending.paid) return null;
+
+      const { data: existingInvoice } = await supabaseClient
+        .from("invoices")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .eq("paypal_capture_id", pending.paypal_capture_id || "")
+        .maybeSingle();
+
+      if(existingInvoice){
+        const { data: existingSub } = await supabaseClient
+          .from("subscriptions")
+          .select("*")
+          .eq("id", existingInvoice.subscription_id)
+          .maybeSingle();
+
+        clearPendingPayment();
+        return existingSub || null;
+      }
+
+      const startDate = new Date();
+      const endDate = calculateEndDate(pending.plan);
+
+      const { data: subInsert, error: subError } = await supabaseClient
+        .from("subscriptions")
+        .insert({
+          user_id: currentUser.id,
+          plan_name: pending.plan,
+          price_usd: pending.price,
+          start_date: startDate.toISOString(),
+          end_date: endDate.toISOString(),
+          subscription_status: "active",
+          paypal_order_id: pending.paypal_order_id,
+          paypal_capture_id: pending.paypal_capture_id
+        })
+        .select()
+        .single();
+
+      if(subError) throw subError;
+
+      const { error: invoiceError } = await supabaseClient.from("invoices").insert({
+        user_id: currentUser.id,
+        subscription_id: subInsert.id,
+        invoice_number: invoiceNumber(),
+        plan_name: pending.plan,
+        amount_usd: pending.price,
+        payment_status: "paid",
+        paypal_order_id: pending.paypal_order_id,
+        paypal_capture_id: pending.paypal_capture_id
+      });
+
+      if(invoiceError) throw invoiceError;
+
+      clearPendingPayment();
+      return subInsert;
+    }
+
+    function openRegisterAfterPayment(){
+      clearTexts("registerError","registerPlanNote");
+      const pending = loadPendingPayment();
+      document.getElementById("registerPlanNote").textContent = pending
+        ? (lang === "ar" ? `✅ تم الدفع لباقة ${pending.plan} / $${pending.price}` : `✅ Payment completed for ${pending.plan} / $${pending.price}`)
+        : "";
+      openOverlay("registerOverlay");
+    }
+
+    function openLoginAfterPayment(){
+      clearTexts("loginError","loginNote");
+      const pending = loadPendingPayment();
+      const loginNote = document.getElementById("loginNote");
+      loginNote.dataset.locked = "true";
+      loginNote.textContent = pending
+        ? (lang === "ar" ? `✅ تم الدفع لباقة ${pending.plan}. سجّل دخولك لتفعيل الاشتراك.` : `✅ Payment completed for ${pending.plan}. Log in to activate your subscription.`)
+        : "";
+      closeOverlay("registerOverlay");
+      openOverlay("loginOverlay");
+    }
+
+    async function handlePlanAction(plan, price){
+      selectedPlan = plan;
+      selectedPrice = price;
+      document.getElementById("loginNote").dataset.locked = "";
+      document.getElementById("paypalPlanNote").textContent = lang === "ar" ? `✅ الباقة المختارة: ${plan} / $${price}` : `✅ Selected plan: ${plan} / $${price}`;
+      document.getElementById("paypalError").textContent = "";
+      openOverlay("paypalOverlay");
+      renderPaypalButton();
+    }
+
+    function openDirectLogin(){
+      clearTexts("loginError","loginNote");
+      const loginNote = document.getElementById("loginNote");
+      loginNote.dataset.locked = "";
+      loginNote.textContent = "";
+      openOverlay("loginOverlay");
+    }
+
+    function openForgotPassword(){
+      clearTexts("forgotError","forgotNote");
+      closeOverlay("loginOverlay");
+      openOverlay("forgotOverlay");
+    }
+
+    async function registerAndSubscribe(){
+      const fullName = document.getElementById("regFullName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value.trim();
+      const confirmPassword = document.getElementById("regConfirmPassword").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const birthDate = document.getElementById("regBirthDate").value;
+      const robotCheck = document.getElementById("regRobotCheck").checked;
+
+      const btn = document.getElementById("registerSaveBtn");
+      const card = document.getElementById("registerCard");
+      const errorBox = document.getElementById("registerError");
+      const noteBox = document.getElementById("registerPlanNote");
+
+      errorBox.textContent = "";
+
+      if(!hasPaidPendingFlow()){
+        errorBox.textContent = lang === "ar" ? "لازم تكمل الدفع أولاً عبر PayPal." : "Complete PayPal payment first.";
+        return;
+      }
+      if(!fullName || !email || !password || !confirmPassword || !phone || !birthDate){
+        errorBox.textContent = lang === "ar" ? "عبّ كل الحقول." : "Fill in all fields.";
+        return;
+      }
+      if(password !== confirmPassword){
+        errorBox.textContent = lang === "ar" ? "كلمة المرور وتأكيدها غير متطابقين." : "Password and confirmation do not match.";
+        return;
+      }
+      if(!robotCheck){
+        errorBox.textContent = lang === "ar" ? "فعّل خيار أنا لست روبوت." : "Please confirm you are not a robot.";
+        return;
+      }
+      if(password.length < 6){
+        errorBox.textContent = lang === "ar" ? "كلمة المرور لازم تكون 6 أحرف أو أكثر." : "Password must be at least 6 characters.";
+        return;
+      }
+
+      btn.textContent = lang === "ar" ? "جاري الإنشاء..." : "Creating...";
+      card.classList.add("saving");
+
+      const redirectTo = window.location.protocol === "file:" ? undefined : window.location.origin + window.location.pathname;
+
+      const { error: signUpError } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: redirectTo,
+          data: { full_name: fullName }
+        }
+      });
+
+      card.classList.remove("saving");
+      btn.textContent = currentT("createAccountBtn");
+
+      if(signUpError){
+        errorBox.textContent = (lang === "ar" ? "خطأ في إنشاء الحساب:\n" : "Account creation error:\n") + signUpError.message;
+        return;
+      }
+
+      savePendingProfile({
+        full_name: fullName,
+        phone,
+        birth_date: birthDate,
+        email
+      });
+
+      document.getElementById("regFullName").value = "";
+      document.getElementById("regEmail").value = "";
+      document.getElementById("regPassword").value = "";
+      document.getElementById("regConfirmPassword").value = "";
+      document.getElementById("regPhone").value = "";
+      document.getElementById("regBirthDate").value = "";
+      document.getElementById("regRobotCheck").checked = false;
+
+      noteBox.textContent = lang === "ar"
+        ? "✅ تم إنشاء الحساب. سجّل دخولك الآن لتفعيل الاشتراك المدفوع."
+        : "✅ Account created. Log in now to activate your paid subscription.";
+
+      document.getElementById("loginEmail").value = email;
+      closeOverlay("registerOverlay");
+      openLoginAfterPayment();
+    }
+
+    async function loginUser(){
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const btn = document.getElementById("loginSubmitBtn");
+      const card = document.getElementById("loginCard");
+      const errorBox = document.getElementById("loginError");
+      const noteBox = document.getElementById("loginNote");
+
+      errorBox.textContent = "";
+      noteBox.textContent = "";
+
+      if(!email || !password){
+        errorBox.textContent = lang === "ar" ? "أدخل الإيميل وكلمة المرور." : "Enter email and password.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = lang === "ar" ? "جاري الدخول..." : "Logging in...";
+      card.classList.add("saving");
+
+      try{
+        const { data, error } = await withTimeout(
+          supabaseClient.auth.signInWithPassword({ email, password }),
+          12000,
+          lang === "ar" ? "انتهت مهلة تسجيل الدخول. جرّب تحديث الصفحة ثم حاول مرة ثانية." : "Login timed out. Refresh the page and try again."
+        );
+
+        if(error){
+          errorBox.textContent = (lang === "ar" ? "خطأ في تسجيل الدخول: " : "Login failed: ") + (error.message || "Unknown error");
+          return;
+        }
+
+        currentUser = data.user;
+        await ensureProfile();
+
+        const profileData = loadPendingProfile();
+        if(profileData){
+          const { error: profileError } = await supabaseClient.from("profiles").update({
+            full_name: profileData.full_name,
+            phone: profileData.phone,
+            birth_date: profileData.birth_date
+          }).eq("id", currentUser.id);
+
+          if(!profileError) clearPendingProfile();
+        }
+
+        await initUser();
+
+        try{
+          if(hasPaidPendingFlow()){
+            const subInsert = await finalizePaidSubscriptionForCurrentUser();
+            activeSubscription = subInsert;
+            noteBox.textContent = lang === "ar" ? "✅ تم تفعيل الاشتراك المدفوع بنجاح." : "✅ Paid subscription activated successfully.";
+          }
+        }catch(err){
+          errorBox.textContent = (lang === "ar" ? "تم تسجيل الدخول لكن فشل تفعيل الاشتراك: " : "Logged in, but subscription activation failed: ") + (err?.message || "Unknown error");
+          return;
+        }
+
+        closeOverlay("loginOverlay");
+
+        const active = await getActiveSubscription();
+        activeSubscription = active;
+
+        if(active && getDaysLeft(active.end_date) > 0){
+          openWorkouts();
+        }
+      }catch(err){
+        errorBox.textContent = err?.message || (lang === "ar" ? "حدث خطأ غير متوقع أثناء تسجيل الدخول." : "Unexpected login error.");
+      }finally{
+        card.classList.remove("saving");
+        btn.disabled = false;
+        btn.textContent = currentT("loginBtn");
+      }
+    }
+
+
+    function withTimeout(promise, ms, message){
+      let timer;
+      const timeout = new Promise((_, reject)=>{
+        timer = setTimeout(()=> reject(new Error(message)), ms);
+      });
+      return Promise.race([promise, timeout]).finally(()=> clearTimeout(timer));
+    }
+
+    async function sendResetLink(){
+      const email = document.getElementById("forgotEmail").value.trim();
+      const btn = document.getElementById("forgotSubmitBtn");
+      const card = document.getElementById("forgotCard");
+      const note = document.getElementById("forgotNote");
+      const error = document.getElementById("forgotError");
+
+      note.textContent = "";
+      error.textContent = "";
+
+      if(!email){
+        error.textContent = lang === "ar" ? "أدخل الإيميل." : "Enter your email.";
+        return;
+      }
+
+      if(window.location.protocol === "file:"){
+        error.textContent = lang === "ar" ? "إعادة التعيين الحقيقية تحتاج الموقع يكون منشور على رابط https، مو file://" : "Real password reset requires your site to be published on https, not file://";
+        return;
+      }
+
+      btn.textContent = lang === "ar" ? "جاري الإرسال..." : "Sending...";
+      card.classList.add("saving");
+
+      const { error: resetError } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+
+      card.classList.remove("saving");
+      btn.textContent = currentT("sendLinkBtn");
+
+      if(resetError){
+        error.textContent = resetError.message;
+        return;
+      }
+
+      note.textContent = lang === "ar" ? "✅ تم إرسال رابط إعادة التعيين إلى إيميلك." : "✅ Reset link sent to your email.";
+    }
+
+    async function resetPasswordNow(){
+      const password = document.getElementById("resetPassword").value.trim();
+      const confirm = document.getElementById("resetConfirmPassword").value.trim();
+      const btn = document.getElementById("resetSubmitBtn");
+      const card = document.getElementById("resetCard");
+      const note = document.getElementById("resetNote");
+      const error = document.getElementById("resetError");
+
+      note.textContent = "";
+      error.textContent = "";
+
+      if(!password || !confirm){
+        error.textContent = lang === "ar" ? "عبّ كل الحقول." : "Fill in all fields.";
+        return;
+      }
+      if(password !== confirm){
+        error.textContent = lang === "ar" ? "كلمة المرور وتأكيدها غير متطابقين." : "Password and confirmation do not match.";
+        return;
+      }
+      if(password.length < 6){
+        error.textContent = lang === "ar" ? "كلمة المرور لازم تكون 6 أحرف أو أكثر." : "Password must be at least 6 characters.";
+        return;
+      }
+
+      btn.textContent = lang === "ar" ? "جاري الحفظ..." : "Saving...";
+      card.classList.add("saving");
+
+      const { error: updateError } = await supabaseClient.auth.updateUser({ password });
+
+      card.classList.remove("saving");
+      btn.textContent = currentT("savePasswordBtn");
+
+      if(updateError){
+        error.textContent = updateError.message;
+        return;
+      }
+
+      note.textContent = lang === "ar" ? "✅ تم تحديث كلمة المرور بنجاح." : "✅ Password updated successfully.";
+    }
+
+    async function loadProfileData(){
+      if(!currentUser) return;
+
+      const { data: profile } = await supabaseClient.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
+      const subscriptions = await getAllSubscriptions();
+      const { data: invoices } = await supabaseClient
+        .from("invoices")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("issued_at", { ascending:false });
+
+      document.getElementById("profileFullName").value = profile?.full_name || "";
+      document.getElementById("profilePhone").value = profile?.phone || "";
+      document.getElementById("profileBirthDate").value = profile?.birth_date || "";
+      document.getElementById("profileEmail").value = currentUser.email || "";
+
+      renderAvatar(profile?.avatar_url, profile?.full_name || currentUser.email || "U");
+      renderSubscriptions(subscriptions || []);
+      renderInvoices(invoices || []);
+
+      activeSubscription = subscriptions.find(s => getDaysLeft(s.end_date) > 0) || subscriptions[0] || null;
+      renderProfileStatus(activeSubscription);
+    }
+
+    function renderAvatar(url, fallbackText){
+      const box = document.getElementById("avatarClick");
+      const letter = (fallbackText || "U").charAt(0).toUpperCase();
+      box.innerHTML = url
+        ? `<img src="${url}" alt="avatar">`
+        : `<span class="avatar-fallback">${letter}</span>`;
+    }
+
+    function renderSubscriptions(subscriptions){
+      const list = document.getElementById("subsList");
+      if(!subscriptions.length){
+        list.innerHTML = `<div class="sub-item"><div class="sub-main"><div class="sub-plan">${lang === "ar" ? "لا يوجد اشتراك" : "No subscription"}</div></div></div>`;
+        return;
+      }
+
+      list.innerHTML = subscriptions.map(sub=>{
+        const ui = getSubscriptionUi(sub.end_date);
+        const weeks = getWeekCount(sub.plan_name);
+        return `
+          <div class="sub-item">
+            <div class="sub-main">
+              <div class="sub-plan">${sub.plan_name} / $${sub.price_usd}</div>
+              <div class="sub-meta">${lang === "ar" ? "البداية" : "Start"}: ${formatDate(sub.start_date)} | ${lang === "ar" ? "النهاية" : "End"}: ${formatDate(sub.end_date)} | ${lang === "ar" ? "الأسابيع" : "Weeks"}: ${weeks}</div>
+            </div>
+            <div class="sub-status-badge ${ui.badgeClass}">
+              <span class="status-dot ${ui.dotClass}"></span>
+              <span>${ui.text}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderInvoices(invoices){
+      const list = document.getElementById("invoiceList");
+      if(!invoices?.length){
+        list.innerHTML = `<div class="invoice-item"><div class="invoice-main"><div class="invoice-number">${lang === "ar" ? "لا توجد فواتير" : "No invoices"}</div></div></div>`;
+        return;
+      }
+
+      list.innerHTML = invoices.map(inv=>`
+        <div class="invoice-item">
+          <div class="invoice-main">
+            <div class="invoice-number">${inv.invoice_number}</div>
+            <div class="invoice-meta">${inv.plan_name} / $${inv.amount_usd}</div>
+          </div>
+          <div class="invoice-meta">${formatDate(inv.issued_at)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderProfileStatus(sub){
+      const dot = document.getElementById("profileStatusDot");
+      const text = document.getElementById("profileStatusText");
+
+      if(!sub){
+        dot.className = "status-dot red";
+        text.textContent = lang === "ar" ? "لا يوجد اشتراك" : "No subscription";
+        return;
+      }
+
+      const ui = getSubscriptionUi(sub.end_date);
+      dot.className = "status-dot " + ui.dotClass;
+      text.textContent = ui.text;
+    }
+
+    async function saveProfile(){
+      if(!currentUser) return;
+
+      const fullName = document.getElementById("profileFullName").value.trim();
+      const phone = document.getElementById("profilePhone").value.trim();
+      const birthDate = document.getElementById("profileBirthDate").value;
+      const note = document.getElementById("profileNote");
+      const error = document.getElementById("profileError");
+
+      note.textContent = "";
+      error.textContent = "";
+
+      const { error: updateError } = await supabaseClient.from("profiles").update({
+        full_name: fullName,
+        phone,
+        birth_date: birthDate
+      }).eq("id", currentUser.id);
+
+      if(updateError){
+        error.textContent = updateError.message;
+        return;
+      }
+
+      note.textContent = lang === "ar" ? "تم حفظ البيانات بنجاح." : "Profile saved successfully.";
+      await loadProfileData();
+      await updateUIFromProfile();
+    }
+
+    async function autoSavePhone(){
+      if(!currentUser) return;
+      const phone = document.getElementById("profilePhone").value.trim();
+      if(!phone) return;
+      await supabaseClient.from("profiles").update({ phone }).eq("id", currentUser.id);
+    }
+
+    async function uploadAvatar(file){
+      if(!currentUser || !file) return;
+
+      const errorBox = document.getElementById("profileError");
+      const noteBox = document.getElementById("profileNote");
+      errorBox.textContent = "";
+      noteBox.textContent = "";
+
+      const ext = file.name.split(".").pop() || "jpg";
+      const filePath = `${currentUser.id}/avatar-${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from("avatars")
+        .upload(filePath, file, { upsert:true });
+
+      if(uploadError){
+        errorBox.textContent = uploadError.message;
+        return;
+      }
+
+      const { data } = supabaseClient.storage.from("avatars").getPublicUrl(filePath);
+      const publicUrl = data.publicUrl;
+
+      const { error: updateError } = await supabaseClient.from("profiles").update({
+        avatar_url: publicUrl
+      }).eq("id", currentUser.id);
+
+      if(updateError){
+        errorBox.textContent = updateError.message;
+        return;
+      }
+
+      noteBox.textContent = lang === "ar" ? "تم رفع الصورة بنجاح." : "Photo uploaded successfully.";
+      renderAvatar(publicUrl, currentUser.email || "U");
+      await updateUIFromProfile();
+    }
+
+    async function logout(){
+      await supabaseClient.auth.signOut();
+      currentUser = null;
+      activeSubscription = null;
+      closeOverlay("profileOverlay");
+      closeOverlay("workoutsOverlay");
+      await initUser();
+    }
+
+    function openProfile(){
+      if(!currentUser) return;
+      clearTexts("profileError","profileNote");
+      loadProfileData().then(()=>openOverlay("profileOverlay"));
+    }
+
+    function openCancelModal(){
+      openOverlay("cancelOverlay");
+    }
+
+    function setupWorkoutStages(stage){
+      workoutsStage = stage;
+      document.getElementById("weeksStage").classList.toggle("hidden", stage !== "weeks");
+      document.getElementById("catsStage").classList.toggle("hidden", stage !== "cats");
+      document.getElementById("videosStage").classList.toggle("hidden", stage !== "videos");
+    }
+
+    function renderWeeks(){
+      if(!activeSubscription) return;
+      const weeks = getWeekCount(activeSubscription.plan_name);
+      const list = document.getElementById("weeksList");
+
+      document.getElementById("workoutsHeaderTitle").textContent =
+        lang === "ar" ? `تمارين ${activeSubscription.plan_name} - الأسابيع` : `${activeSubscription.plan_name} Workouts - Weeks`;
+
+      list.innerHTML = Array.from({ length: weeks }, (_, i)=>{
+        const n = i + 1;
+        return `
+          <div class="week-item">
+            <div class="week-main">
+              <div class="week-title">${lang === "ar" ? "الأسبوع " + n : "Week " + n}</div>
+              <div class="week-meta">${lang === "ar" ? "اضغط لفتح التمارين" : "Tap to open workouts"}</div>
+            </div>
+            <button class="btn primary" onclick="openWeekCategories(${n})">${lang === "ar" ? "فتح" : "Open"}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openWeekCategories(week){
+      currentWorkoutWeek = week;
+      setupWorkoutStages("cats");
+      document.getElementById("workoutsHeaderTitle").textContent = lang === "ar" ? `الأسبوع ${week}` : `Week ${week}`;
+
+      const list = document.getElementById("catsList");
+      list.innerHTML = Object.keys(workoutCategories).map(cat=>`
+        <div class="cat-item">
+          <div class="cat-main">
+            <div class="cat-title">${cat}</div>
+            <div class="cat-meta">${lang === "ar" ? "اضغط لعرض الفيديوات" : "Tap to view videos"}</div>
+          </div>
+          <button class="btn primary" onclick="openCategoryVideos('${cat}')">${lang === "ar" ? "فتح" : "Open"}</button>
+        </div>
+      `).join("");
+    }
+
+    function openCategoryVideos(cat){
+      setupWorkoutStages("videos");
+      document.getElementById("workoutsHeaderTitle").textContent = lang === "ar" ? `الأسبوع ${currentWorkoutWeek} - ${cat}` : `Week ${currentWorkoutWeek} - ${cat}`;
+
+      const videos = workoutCategories[cat];
+      const list = document.getElementById("videosList");
+      const frame = document.getElementById("videoFrame");
+
+      frame.src = videos[0];
+
+      list.innerHTML = videos.map((url,i)=>`
+        <div class="video-item">
+          <div class="video-main">
+            <div class="video-title">${lang === "ar" ? "فيديو " + (i+1) : "Video " + (i+1)}</div>
+            <div class="video-meta">${cat}</div>
+          </div>
+          <button class="btn secondary" onclick="playVideo('${url}')">${lang === "ar" ? "تشغيل" : "Play"}</button>
+        </div>
+      `).join("");
+    }
+
+    function playVideo(url){
+      document.getElementById("videoFrame").src = url;
+    }
+
+    function goBackWorkouts(){
+      if(workoutsStage === "videos"){
+        openWeekCategories(currentWorkoutWeek);
+        return;
+      }
+      if(workoutsStage === "cats"){
+        setupWorkoutStages("weeks");
+        renderWeeks();
+        return;
+      }
+      closeOverlay("workoutsOverlay");
+    }
+
+    async function openWorkouts(){
+      clearTexts("workoutsError","workoutsNote");
+
+      if(!currentUser){
+        document.getElementById("workoutsError").textContent = lang === "ar" ? "لازم تسجل الدخول أولاً." : "You need to log in first.";
+        openOverlay("workoutsOverlay");
+        return;
+      }
+
+      const sub = await getActiveSubscription();
+      activeSubscription = sub;
+
+      if(!sub || getDaysLeft(sub.end_date) <= 0){
+        document.getElementById("workoutsHeaderTitle").textContent = "التمارين";
+        setupWorkoutStages("weeks");
+        document.getElementById("weeksList").innerHTML = "";
+        document.getElementById("workoutsError").textContent = lang === "ar"
+          ? "لا يمكنك مشاهدة التمارين. اشترك أو جدد اشتراكك أولاً."
+          : "You cannot view workouts. Subscribe or renew first.";
+        openOverlay("workoutsOverlay");
+        return;
+      }
+
+      setupWorkoutStages("weeks");
+      renderWeeks();
+      openOverlay("workoutsOverlay");
+    }
+
+
+    async function openAdminPanel(){
+      if(!currentUser || !isAdminUser()){
+        return;
+      }
+      clearTexts("adminError","adminNote");
+      openOverlay("adminOverlay");
+      await loadAdminData();
+    }
+
+    async function loadAdminData(){
+      if(!currentUser || !isAdminUser()){
+        return;
+      }
+
+      const note = document.getElementById("adminNote");
+      const error = document.getElementById("adminError");
+      note.textContent = "";
+      error.textContent = "";
+
+      const [
+        profilesRes,
+        subsRes,
+        invoicesRes
+      ] = await Promise.all([
+        supabaseClient.from("profiles").select("*").order("created_at", { ascending:false }),
+        supabaseClient.from("subscriptions").select("*").order("start_date", { ascending:false }),
+        supabaseClient.from("invoices").select("*").order("issued_at", { ascending:false })
+      ]);
+
+      if(profilesRes.error || subsRes.error || invoicesRes.error){
+        error.textContent = (profilesRes.error?.message || subsRes.error?.message || invoicesRes.error?.message || "Admin load error");
+        return;
+      }
+
+      const profiles = profilesRes.data || [];
+      const subscriptions = subsRes.data || [];
+      const invoices = invoicesRes.data || [];
+      const profileMap = Object.fromEntries(profiles.map(p => [p.id, p]));
+
+      renderAdminStats(profiles, subscriptions, invoices);
+      renderAdminUsers(profiles, subscriptions, invoices);
+      renderAdminSubscriptions(subscriptions, profileMap);
+      renderAdminInvoices(invoices, profileMap);
+      note.textContent = lang === "ar"
+        ? "✅ تم تحديث لوحة الإدارة."
+        : "✅ Admin panel updated.";
+    }
+
+    function renderAdminStats(profiles, subscriptions, invoices){
+      const activeCount = subscriptions.filter(s => getDaysLeft(s.end_date) > 0).length;
+      const totalRevenue = invoices
+        .filter(i => (i.payment_status || "").toLowerCase() === "paid")
+        .reduce((sum, i) => sum + Number(i.amount_usd || 0), 0);
+
+      const items = [
+        {
+          title: lang === "ar" ? "إجمالي المستخدمين" : "Total users",
+          value: profiles.length
+        },
+        {
+          title: lang === "ar" ? "الاشتراكات النشطة" : "Active subscriptions",
+          value: activeCount
+        },
+        {
+          title: lang === "ar" ? "إجمالي الفواتير" : "Total invoices",
+          value: invoices.length
+        },
+        {
+          title: lang === "ar" ? "إجمالي المدفوع" : "Total paid",
+          value: `$${totalRevenue}`
+        }
+      ];
+
+      document.getElementById("adminStatsList").innerHTML = items.map(item => `
+        <div class="sub-item">
+          <div class="sub-main">
+            <div class="sub-plan">${item.title}</div>
+          </div>
+          <div class="sub-status-badge green"><span>${item.value}</span></div>
+        </div>
+      `).join("");
+    }
+
+    function renderAdminUsers(profiles, subscriptions, invoices){
+      const list = document.getElementById("adminUsersList");
+      if(!profiles.length){
+        list.innerHTML = `<div class="sub-item"><div class="sub-main"><div class="sub-plan">${lang === "ar" ? "لا يوجد مستخدمون" : "No users found"}</div></div></div>`;
+        return;
+      }
+
+      list.innerHTML = profiles.map(profile => {
+        const userSubs = subscriptions.filter(s => s.user_id === profile.id);
+        const userInvoices = invoices.filter(i => i.user_id === profile.id);
+        const latestSub = userSubs[0];
+        const state = latestSub ? getSubscriptionUi(latestSub.end_date).text : (lang === "ar" ? "بدون اشتراك" : "No subscription");
+        return `
+          <div class="sub-item">
+            <div class="sub-main">
+              <div class="sub-plan">${profile.full_name || "—"}</div>
+              <div class="sub-meta">${profile.phone || "-"} | ${profile.id}</div>
+              <div class="sub-meta">${lang === "ar" ? "الاشتراكات" : "Subscriptions"}: ${userSubs.length} | ${lang === "ar" ? "الفواتير" : "Invoices"}: ${userInvoices.length}</div>
+              <div class="sub-meta">${state}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAdminSubscriptions(subscriptions, profileMap){
+      const list = document.getElementById("adminSubsList");
+      if(!subscriptions.length){
+        list.innerHTML = `<div class="sub-item"><div class="sub-main"><div class="sub-plan">${lang === "ar" ? "لا توجد اشتراكات" : "No subscriptions found"}</div></div></div>`;
+        return;
+      }
+
+      list.innerHTML = subscriptions.map(sub => {
+        const profile = profileMap[sub.user_id] || {};
+        const ui = getSubscriptionUi(sub.end_date);
+        return `
+          <div class="sub-item">
+            <div class="sub-main">
+              <div class="sub-plan">${profile.full_name || "—"} — ${sub.plan_name} / $${sub.price_usd}</div>
+              <div class="sub-meta">${profile.phone || "-"} | ${formatDate(sub.start_date)} → ${formatDate(sub.end_date)}</div>
+              <div class="sub-meta">${sub.subscription_status || "-"}</div>
+            </div>
+            <div class="actions-row" style="margin-top:0">
+              <div class="sub-status-badge ${ui.badgeClass}">
+                <span class="status-dot ${ui.dotClass}"></span>
+                <span>${ui.text}</span>
+              </div>
+              <button class="btn secondary" onclick="adminSetSubscriptionStatus('${sub.id}','active')">${lang === "ar" ? "تفعيل" : "Activate"}</button>
+              <button class="btn danger" onclick="adminSetSubscriptionStatus('${sub.id}','expired')">${lang === "ar" ? "إنهاء" : "Expire"}</button>
+              <button class="btn danger" onclick="adminDeleteSubscription('${sub.id}')">${lang === "ar" ? "حذف" : "Delete"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAdminInvoices(invoices, profileMap){
+      const list = document.getElementById("adminInvoicesList");
+      if(!invoices.length){
+        list.innerHTML = `<div class="invoice-item"><div class="invoice-main"><div class="invoice-number">${lang === "ar" ? "لا توجد فواتير" : "No invoices found"}</div></div></div>`;
+        return;
+      }
+
+      list.innerHTML = invoices.map(inv => {
+        const profile = profileMap[inv.user_id] || {};
+        return `
+          <div class="invoice-item">
+            <div class="invoice-main">
+              <div class="invoice-number">${inv.invoice_number}</div>
+              <div class="invoice-meta">${profile.full_name || "—"} — ${inv.plan_name} / $${inv.amount_usd}</div>
+              <div class="invoice-meta">${inv.payment_status || "-"} | ${formatDate(inv.issued_at)}</div>
+            </div>
+            <div class="actions-row" style="margin-top:0">
+              <button class="btn secondary" onclick="adminSetInvoiceStatus('${inv.id}','paid')">${lang === "ar" ? "مدفوع" : "Paid"}</button>
+              <button class="btn danger" onclick="adminSetInvoiceStatus('${inv.id}','refunded')">${lang === "ar" ? "مسترجع" : "Refunded"}</button>
+              <button class="btn danger" onclick="adminDeleteInvoice('${inv.id}')">${lang === "ar" ? "حذف" : "Delete"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function adminSetSubscriptionStatus(subscriptionId, status){
+      if(!isAdminUser()) return;
+      const updates = { subscription_status: status };
+      if(status === "expired"){
+        updates.end_date = new Date().toISOString();
+      }
+      const { error } = await supabaseClient.from("subscriptions").update(updates).eq("id", subscriptionId);
+      if(error){
+        document.getElementById("adminError").textContent = error.message;
+        return;
+      }
+      await loadAdminData();
+    }
+
+    async function adminDeleteSubscription(subscriptionId){
+      if(!isAdminUser()) return;
+      const ok = confirm(lang === "ar" ? "حذف الاشتراك؟" : "Delete subscription?");
+      if(!ok) return;
+      const { error } = await supabaseClient.from("subscriptions").delete().eq("id", subscriptionId);
+      if(error){
+        document.getElementById("adminError").textContent = error.message;
+        return;
+      }
+      await loadAdminData();
+    }
+
+    async function adminSetInvoiceStatus(invoiceId, status){
+      if(!isAdminUser()) return;
+      const { error } = await supabaseClient.from("invoices").update({ payment_status: status }).eq("id", invoiceId);
+      if(error){
+        document.getElementById("adminError").textContent = error.message;
+        return;
+      }
+      await loadAdminData();
+    }
+
+    async function adminDeleteInvoice(invoiceId){
+      if(!isAdminUser()) return;
+      const ok = confirm(lang === "ar" ? "حذف الفاتورة؟" : "Delete invoice?");
+      if(!ok) return;
+      const { error } = await supabaseClient.from("invoices").delete().eq("id", invoiceId);
+      if(error){
+        document.getElementById("adminError").textContent = error.message;
+        return;
+      }
+      await loadAdminData();
+    }
+
+    function toggleLang(){
+      lang = lang === "ar" ? "en" : "ar";
+      setInputPlaceholders();
+      applyTranslations();
+      updateSlider();
+    }
+
+    document.getElementById("avatarInput").addEventListener("change", async (e)=>{
+      const file = e.target.files?.[0];
+      if(file) await uploadAvatar(file);
+    });
+
+    document.getElementById("profilePhone").addEventListener("blur", autoSavePhone);
+
+    window.addEventListener("DOMContentLoaded", async ()=>{
+      const slider = document.querySelector(".slider");
+      slider.addEventListener("mouseenter", stopAutoSlide);
+      slider.addEventListener("mouseleave", startAutoSlide);
+
+      let startX = 0;
+      let endX = 0;
+      slider.addEventListener("touchstart", e=> startX = e.changedTouches[0].clientX);
+      slider.addEventListener("touchend", e=>{
+        endX = e.changedTouches[0].clientX;
+        const diff = startX - endX;
+        if(diff > 50) nextSlide();
+        if(diff < -50) prevSlide();
+      });
+
+      [
+        "paypalOverlay",
+        "registerOverlay",
+        "loginOverlay",
+        "forgotOverlay",
+        "resetOverlay",
+        "profileOverlay",
+        "cancelOverlay",
+        "workoutsOverlay",
+        "adminOverlay"
+      ].forEach(id=>{
+        document.getElementById(id).addEventListener("click", e=>{
+          if(e.target.id === id) closeOverlay(id);
+        });
+      });
+
+      loadPendingPayment();
+      setInputPlaceholders();
+      applyTranslations();
+      updateSlider();
+      startAutoSlide();
+      await initUser();
+      await checkRecoveryMode();
+    });
+
+    supabaseClient.auth.onAuthStateChange(async (event)=>{
+      if(event === "PASSWORD_RECOVERY"){
+        openOverlay("resetOverlay");
+      }
+      await initUser();
+    });
+  </script>
+</body>
+</html>
